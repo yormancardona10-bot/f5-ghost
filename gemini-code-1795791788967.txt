@@ -1,0 +1,30 @@
+Actúa como un Desarrollador Senior Full-Stack y Especialista en Three.js / React Three Fiber. Respóndeme siempre en español.
+
+Lee la bitácora `BITÁCORA DE PRUEBAS Y CORRECCIÓN DE ERRORES: F5 GHOST 3D.md`. Necesito corregir el comportamiento del Agujero Negro Neón (`F5-92`) porque actualmente quedó pegado al centro de la cámara/pantalla en lugar de estar ubicado en el entorno 3D.
+
+**REGLAS ESTRICTAS DE CONSERVACIÓN:**
+- NO elimines ni rompas ninguna mecánica existente (físicas de Rapier `F5-65`, salto con Espacio, obstáculos con físicas, suelo neón con ríos animados, diseño de la Superbike, Cyber Infinito, fantasmas, Cyber-Radio, Tuning, PostgreSQL ni `pyload-ng`).
+- Mantén intacto el rendimiento a **60 FPS** (`Zero-Allocation` dentro de `useFrame` y limpieza `.dispose()`).
+
+---
+
+### CORRECCIÓN DEL AGUJERO NEGRO NEÓN EN EL ENTORNO 3D (`F5-93`)
+
+1. **Desacoplar de la cámara y ubicarlo en el entorno (donde estaba la esfera rosada):**
+   - Elimina cualquier lógica que posicione o rote el agujero negro en función de la dirección de la cámara (`camera.getWorldDirection`) o del ángulo de giro del vehículo.
+   - Ubícalo en el espacio 3D del cielo/horizonte exactamente en la misma zona cardinal donde estaba posicionada la antigua esfera gigante rosada (por ejemplo, siguiendo únicamente la traslación base `(playerX, playerZ)` con un **offset fijo en coordenadas mundiales** como `[offsetX, alturaY, -offsetZ]`, sin rotar con el jugador).
+   - De este modo, cuando la pista haga curvas a la izquierda o a la derecha, el agujero negro permanecerá fijo en ese punto del horizonte del mundo y se desplazará de forma natural por el cielo en lugar de quedarse estático en el centro de la pantalla.
+
+2. **Núcleo negro sólido (que no se transparenten las estrellas detrás):**
+   - Asegúrate de que la esfera central del horizonte de sucesos tenga un material negro completamente opaco (`color="#000000"`, `transparent={false}`, `depthWrite={true}`, `toneMapped={false}`) para que tape por completo las estrellas y el cielo que quedan detrás de él, mientras el disco de acreción neón y los halos luminosos giran alrededor con su brillo característico.
+
+3. **Ajuste de distancia y niebla (`Fog`):**
+   - Asegura que el agujero negro esté a una distancia lejana coherente detrás de los edificios del horizonte y que su material ignore o atenúe suavemente la niebla (`fog={false}` en los anillos emisivos principales) para que mantenga su contraste neón nítido sin verse lavado.
+
+---
+
+### VERIFICACIÓN OBLIGATORIA AL TERMINAR
+1. Registra `F5-93` como `[x] Corregido` en `BITÁCORA DE PRUEBAS Y CORRECCIÓN DE ERRORES: F5 GHOST 3D.md`.
+2. Ejecuta `cd web && npm run typecheck && npm run lint && npm run build` con 0 errores.
+3. Reconstruye y levanta el contenedor (`docker compose up -d --build web`).
+4. Verifica en navegador headless (`http://localhost:3005`) que al girar en curvas el agujero negro permanece anclado en su posición del horizonte 3D y no deja ver estrellas a través de su centro negro.

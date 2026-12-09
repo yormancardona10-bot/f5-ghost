@@ -1,0 +1,43 @@
+Actúa como un Desarrollador Senior Full-Stack, Ingeniero de Físicas 3D y Director de Arte Técnico en Three.js / React Three Fiber / Rapier. Respóndeme siempre en español.
+
+Lee la bitácora actual `BITÁCORA DE PRUEBAS Y CORRECCIÓN DE ERRORES: F5 GHOST 3D.md` (que llega hasta `F5-89`). Necesito implementar 3 mejoras importantes de físicas y ambientación visual en **F5 Ghost 3D**, dándote libertad creativa para que el resultado quede espectacular, fluido y bien acabado.
+
+**REGLAS TÉCNICAS INQUEBRANTABLES (BLINDAJE DE RAPIER Y 60 FPS):**
+1. **Seguridad total en Rapier (`F5-65`):** PROHIBIDO leer o mutar cuerpos rígidos (`.translation()`, `.linvel()`, `.setLinvel()`, `.applyImpulse()`) o desmontar un `<RigidBody>` directamente dentro de `onCollisionEnter` / `onIntersectionEnter`. Encola siempre cualquier reacción física o impacto en una `ref` o `queueMicrotask` para ejecutarlo de forma segura dentro de `useFrame`, validando siempre con `Number.isFinite(...)` para evitar cualquier error `unreachable` o `unsafe aliasing in rust`.
+2. **Rendimiento a 60 FPS (`Zero-Allocation`):** Toda textura procedural (`CanvasTexture` / `DataTexture`), shader o geometría debe crearse dentro de `useMemo` con su limpieza `.dispose()` al desmontar. Prohibido crear `new THREE.Vector3()`, `new THREE.Matrix4()` o materiales dentro de `useFrame`.
+3. **Conservación total:** Mantén intactos el nuevo diseño de la Superbike (`F5-89`), el salto con `Espacio`, las rampas con obstáculo obligatorio, los láseres sincronizados por ETA (que solo dañan en rojo), la dificultad progresiva, los fantasmas, Cyber-Radio, Tuning, PostgreSQL y `pyload-ng`.
+
+---
+
+### 1. OBSTÁCULOS CON FÍSICAS REALES Y REACCIÓN DE IMPACTO (`F5-90`)
+- **Problema actual:** Al chocar contra los obstáculos, el impacto se siente demasiado plano o sin reacción física real en los objetos y el vehículo.
+- **Implementación obligatoria (Físicas divertidas, reales y estables):**
+  - **Obstáculos ligeros dinámicos (Conos, balizas y barreras segmentadas):** Dótalos de físicas reales para que al ser golpeados por la moto o el carro salgan disparados, giren en el aire con velocidad angular (`angvel`), reboten contra el asfalto y las barreras laterales con fricción y restitución realistas, y se reciclen limpiamente al quedar atrás.
+  - **Obstáculos pesados / Bloques industriales:** Al chocar contra ellos (cuando no se saltan o esquivan), aplica una **reacción física real en el vehículo** (retroceso/rebote controlado en `linvel`, sacudida física de suspensión, micro-vibración de cámara *camera shake* proporcional a la velocidad del impacto y chispas metálicas en el punto de contacto), además de restar vida y activar el destello rojo que se desvanece.
+  - **Barreras láser activas (en rojo):** Al atravesarlas en estado rojo, aplica un pulso electromagnético de frenado/empuje físico leve sobre el vehículo junto con el daño y partículas de descarga eléctrica.
+
+---
+
+### 2. SUELO DEL ENTORNO EXTERIOR EN NEÓN CON RÍOS DE NEÓN ANIMADOS (`F5-91`)
+- **Problema actual:** El terreno que rodea la carretera por fuera se ve demasiado vacío y oscuro.
+- **Libertad creativa para diseñar un paisaje exterior vivo y futurista:**
+  - **Terreno neón estructurado:** Reemplaza el plano oscuro exterior por un suelo ciber-tecnológico con retícula luminosa en perspectiva (`grid` neón cian/magenta suave que se atenúa con la niebla hacia el horizonte) y relieves o terrazas geométricas escalonadas a los costados de la autopista (manteniendo siempre libre la pista y respetando el reciclaje detrás de cámara `F5-85`).
+  - **Ríos de neón fluído:** Crea cauces o canales luminosos que serpenteen paralelos y por debajo de los puentes/tramos de la carretera a ambos lados, usando texturas procedurales o shaders animados (`uTime` / `texture.offset` en `useFrame`) que simulen corrientes de energía líquida brillante (cian eléctrico, azul profundo y destellos violeta) con orillas emisivas y reflejos especulares.
+
+---
+
+### 3. AGUJERO NEGRO NEÓN ESPECTACULAR EN EL CENTRO DEL HORIZONTE (`F5-92`)
+- **Transformación visual del horizonte:**
+  - Reemplaza esa esfera/círculo morado plano que aparece en el centro de la pantalla en el horizonte por un **Agujero Negro Neón monumental y cinematográfico** (anclado suavemente a la distancia respecto al jugador para que siempre presida el horizonte sin acercarse ni cortarse).
+  - **Detalles artísticos recomendados (libertad creativa):**
+    1. **Horizonte de sucesos:** Núcleo central negro absoluto (`#000000`) perfectamente definido que absorbe la luz.
+    2. **Anillo de fotones y disco de acreción luminoso:** Múltiples anillos concéntricos e inclinados girando a distintas velocidades con gradiente neón vibrante (blanco incandescente en el borde interno, cian eléctrico, violeta profundo y magenta neón hacia el exterior) con efecto visual de curvatura gravitacional (halo superior e inferior tipo *Gargantúa* estilizado).
+    3. **Partículas orbitales:** Estelas o puntos de energía orbitando alrededor del disco de acreción e integrándose armoniosamente con la niebla y el cielo estrellado del entorno.
+
+---
+
+### VERIFICACIÓN OBLIGATORIA AL TERMINAR
+1. Registra los ítems `F5-90`, `F5-91` y `F5-92` como `[x] Corregido` en `BITÁCORA DE PRUEBAS Y CORRECCIÓN DE ERRORES: F5 GHOST 3D.md`.
+2. Ejecuta `cd web && npm run typecheck && npm run lint && npm run build` asegurando **0 errores**.
+3. Reconstruye y levanta el contenedor (`docker compose up -d --build web`).
+4. Prueba en navegador headless (`http://localhost:3005`) acelerando, saltando y chocando contra obstáculos para verificar **0 errores de Rapier/WASM en consola** y cuéntame en español qué físicas y efectos visuales creaste.

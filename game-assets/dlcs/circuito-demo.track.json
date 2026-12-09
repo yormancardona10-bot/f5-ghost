@@ -1,0 +1,20 @@
+{
+  "id": "demo-dlc",
+  "name": "Circuito DLC Demo",
+  "subtitle": "Pista de prueba cargada desde game-assets/dlcs",
+  "width": 15,
+  "points": [
+    [0, 0, 0],
+    [0, 0, -60],
+    [35, 0, -95],
+    [95, 0, -90],
+    [120, 0, -35],
+    [80, 0, 20],
+    [25, 0, 35],
+    [-25, 0, 15]
+  ],
+  "roadColor": "#1e293b",
+  "edgeColor": "#34d399",
+  "accentColor": "#f59e0b",
+  "fogColor": "#07110f"
+}

@@ -1,0 +1,35 @@
+Actúa como un Desarrollador Senior Full-Stack, Ingeniero de Físicas 3D y Especialista en Three.js / React Three Fiber / Rapier. Respóndeme siempre en español.
+
+Lee la bitácora `BITÁCORA DE PRUEBAS Y CORRECCIÓN DE ERRORES: F5 GHOST 3D.md`. Necesito implementar 2 mejoras críticas de físicas en obstáculos y el acabado definitivo de la moto y el piloto.
+
+**REGLAS TÉCNICAS INQUEBRANTABLES (BLINDAJE DE RAPIER Y 60 FPS):**
+1. **Seguridad total en Rapier (`F5-65`):** NUNCA leas ni mutes cuerpos rígidos (`.translation()`, `.linvel()`, `.setLinvel()`, `.applyImpulse()`) ni desmontes un `<RigidBody>` directamente dentro de `onCollisionEnter` o `onIntersectionEnter`. Encola siempre cualquier reacción física en una `ref` o `queueMicrotask` para procesarla de forma segura dentro de `useFrame`, validando con `Number.isFinite(...)` para evitar errores `unreachable` o `unsafe aliasing in rust`.
+2. **Rendimiento a 60 FPS (`Zero-Allocation`):** Prohibido crear `new THREE.Vector3()`, `new THREE.Matrix4()`, geometrías o materiales dentro de `useFrame`. Todo debe reutilizarse desde `useMemo` o referencias externas con limpieza `.dispose()`.
+3. **Conservación total:** Mantén intactas todas las mecánicas actuales (salto con Espacio, rampas, láseres sincronizados por ETA que solo dañan en rojo, dificultad progresiva, suelo neón con ríos animados `F5-91`, agujero negro en el horizonte `F5-93`, Cyber Infinito, fantasmas, Cyber-Radio, Tuning, PostgreSQL y `pyload-ng`).
+
+---
+
+### 1. FÍSICAS REALES AL CHOCAR CONTRA BARRERAS MÓVILES Y DRONES (`F5-98`)
+- **Barreras móviles (bloques rayados naranja/negro) y Drones patrulleros (plataformas azul/naranja con núcleo rojo):**
+  - Actualmente al chocar con ellos falta una reacción física contundente tanto en el obstáculo como en el vehículo.
+  - **Reacción física del obstáculo/dron:** Cuando el jugador impacte contra una barrera móvil o un dron, el obstáculo debe reaccionar físicamente: salir impulsado hacia adelante/arriba con rotación angular (`angvel` / giro en 3 ejes en `useFrame`), rebotar contra el asfalto y muros laterales, soltar chispas/partículas en el punto de choque y restaurar su estado limpio cuando el chunk se recicle atrás.
+  - **Reacción física en la moto/carro:** Al impactar, aplica un rebote/retroceso físico controlado en la velocidad del vehículo (`linvel`), compresión de suspensión, micro-sacudida de cámara (*camera shake*) proporcional a la velocidad del golpe, destello rojo de daño y descuento de vida (respetando escudo e invulnerabilidad).
+  - **Despejar entrada de rampas:** Asegúrate de que ninguna barrera móvil aparezca bloqueando la subida/entrada justo delante de una rampa; la entrada de cada rampa debe quedar libre para poder tomarla, manteniendo el obstáculo ancho obligatorio *después* de la rampa.
+
+---
+
+### 2. ARREGLO COMPLETO DE LA MOTO, PILOTO Y SOPORTE DE MODELO `.GLB` (`F5-99`)
+- **Corregir la geometría procedural de la Superbike (y dejar soporte listo para `.glb` custom):**
+  - **Punta frontal estrecha y afilada (cero frente ancho o gordo):** Nariz aerodinámica en forma de cuña deportiva, faros LED rasgados empotrados con brillo blanco-cian, cúpula/parabrisas oscuro translúcido inclinado y alerones laterales (*winglets*).
+  - **Carenado esculpido y detalles completos:** Carrocería continua con pintura automotriz metálica/perlada (`MeshPhysicalMaterial` con `clearcoat: 1.0`, `metalness: 0.7`) conectada al color del Garaje, quilla inferior unida al chasis sin flotar, cavidad central del motor con núcleo luminoso naranja/ámbar (`#ff8800`), horquilla delantera dorada (`#d4af37`), guardabarros trasero envolvente (*rear hugger*), tira LED roja de freno en el colín y doble escape con brillo en Nitro.
+  - **Llantas deportivas con doble neón cian:** Neumáticos anchos apoyados exactamente en `y = 0` (sin hundirse en el suelo), rines oscuros multirradio, discos de freno que brillan al frenar con `S` y **doble aro luminoso neón cian (`#00e5ff`)** en ambas ruedas.
+  - **Piloto en postura racing SIN atravesar la moto (Cero Clipping):** Posiciona la cadera por encima del asiento, el torso inclinado con margen libre sobre el tanque, las rodillas abrazando por fuera el carenado y las manos sujetando los puños del manillar, acompañando la inclinación (*roll*) en curvas y la compresión de suspensión sin atravesar ninguna pieza.
+  - **Soporte plug-and-play para modelo `.glb`:** Si existe un archivo `/models/superbike-custom.glb` en `public/`, cárgalo automáticamente con `useGLTF` manteniendo el sistema de luces neón y físicas; si no existe, renderiza esta versión mejorada procedural sin errores.
+
+---
+
+### VERIFICACIÓN FINAL OBLIGATORIA
+1. Registra `F5-98` y `F5-99` como `[x] Corregido` en `BITÁCORA DE PRUEBAS Y CORRECCIÓN DE ERRORES: F5 GHOST 3D.md`.
+2. Ejecuta `cd web && npm run typecheck && npm run lint && npm run build` con 0 errores.
+3. Reconstruye y levanta el contenedor (`docker compose up -d --build web`).
+4. Verifica en navegador headless (`http://localhost:3005`) chocando contra drones y barreras móviles y comprobando que tienen reacción física real, que la moto luce estilizada sin clipping del piloto y que hay 0 errores en consola.
