@@ -1,24 +1,17 @@
-# Dependencias y compilación Next.js
 node_modules/
 .next/
 out/
 dist/
 build/
 *.tsbuildinfo
-
-# Secretos y configuración de agentes (evita bloqueo GH013 de GitHub)
 .env
 .env.*
 opencode.json
 .opencode/
-
-# Volúmenes y datos locales de Docker / PostgreSQL / pyLoad
 postgres_data/
 pgdata/
 pyload-data/
 *.db
 *.sqlite3
-
-# Logs y sistema
 *.log
 .DS_Store
